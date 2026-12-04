@@ -1,0 +1,200 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = (await getCollection('posts')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const categories = ['全部', '随笔', '生活', '阅读', '日常'];
+const catCounts: Record<string, number> = {};
+for (const p of allPosts) catCounts[p.data.category] = (catCounts[p.data.category] || 0) + 1;
+const tagSet: string[] = [];
+for (const p of allPosts) for (const t of p.data.tags) if (!tagSet.includes(t)) tagSet.push(t);
+const months: Record<string, number> = {};
+for (const p of allPosts) {
+  const m = p.data.date.slice(0, 7).replace('-', ' 年 ') + ' 月';
+  months[m] = (months[m] || 0) + 1;
+}
+---
+<Layout title="随记 · 笔记本">
+  <section class="intro">
+    <div>
+      <h1>一个人的云端笔记本</h1>
+      <p>想到什么就记下来：日子里的小事、读过的书、南京的街，还有偶尔冒出来的念头。不追热点，不凑热闹，写给自己看，也留给以后翻。</p>
+      <div class="meta-line">
+        <span>南京</span><span>·</span><span>共 {allPosts.length} 篇</span><span>·</span><span>慢慢写，慢慢攒</span>
+        <span class="demo-tag">Demo · 下面是示例文章，看排版用</span>
+      </div>
+    </div>
+    <figure>
+      <img src="/assets/cover-desk.webp" alt="窗边书桌上摊开的笔记本、一杯热茶和一支钢笔的插画" />
+      <figcaption>写字的地方，就这么简单</figcaption>
+    </figure>
+  </section>
+
+  <div class="controls">
+    <div class="pills" id="pills" role="group" aria-label="按分类筛选">
+      {categories.map((c) => (
+        <button class={c === '全部' ? 'pill active' : 'pill'} data-cat={c}>{c}</button>
+      ))}
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.8-3.8" /></svg>
+      <input type="search" id="searchInput" placeholder="搜标题或关键词…" aria-label="搜索文章" />
+    </label>
+  </div>
+
+  <div class="layout">
+    <main>
+      <p class="count-line" id="countLine">共 {allPosts.length} 篇</p>
+      <div id="postList">
+        {allPosts.map((p) => (
+          <article class={p.data.cover ? 'post' : 'post no-thumb'} data-cat={p.data.category} data-tags={p.data.tags.join(' ')} data-search={(p.data.title + ' ' + p.data.excerpt + ' ' + p.data.tags.join(' ')).toLowerCase()}>
+            <div>
+              <div class="post-meta"><span class="post-cat">{p.data.category}</span><span>{p.data.dateLabel}</span><span>·</span><span>{p.data.read}</span></div>
+              <h2 class="post-title"><a href={`/posts/${p.slug}/`} style="text-decoration:none">{p.data.title}</a></h2>
+              <p class="post-excerpt">{p.data.excerpt}</p>
+              <div class="post-tags">{p.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+            </div>
+            {p.data.cover && (
+              <div class="post-thumb"><a href={`/posts/${p.slug}/`}><img src={p.data.cover} alt={p.data.coverAlt} loading="lazy" /></a></div>
+            )}
+          </article>
+        ))}
+      </div>
+      <div class="empty" id="emptyState" hidden>没找到这样的文章，换个词试试。</div>
+    </main>
+
+    <aside>
+      <section class="side-block" id="about">
+        <h3>关于这里</h3>
+        <p>一个只用来写文章的地方。没有评论区，没有点赞，也不卖东西。没有编辑后台，文章都存在 Git 里，本身就是备份。</p>
+      </section>
+      <section class="side-block">
+        <h3>分类</h3>
+        <ul class="side-list" id="catList">
+          {Object.entries(catCounts).map(([c, n]) => (
+            <li><button data-cat-link={c}><span>{c}</span><span class="n">{n} 篇</span></button></li>
+          ))}
+        </ul>
+      </section>
+      <section class="side-block">
+        <h3>标签</h3>
+        <div class="tag-cloud" id="tagCloud">
+          {tagSet.map((t) => <button data-tag={t}>{t}</button>)}
+        </div>
+      </section>
+      <section class="side-block">
+        <h3>归档</h3>
+        <ul class="side-list" id="archiveList">
+          {Object.entries(months).map(([m, n]) => (
+            <li><button data-archive="1"><span>{m}</span><span class="n">{n} 篇</span></button></li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <section class="flow" aria-label="发文章的方式">
+    <h2>发文章，就三步</h2>
+    <p class="sub">不用学任何新东西，也不用打开后台。你写，我发。</p>
+    <div class="steps">
+      <div class="step">
+        <span class="no">STEP 1</span>
+        <h4>你写个 txt 发我</h4>
+        <p>标题、正文、分段，随便怎么写都行，就像平时记东西一样，不用管格式。</p>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="step">
+        <span class="no">STEP 2</span>
+        <h4>图片一起发我</h4>
+        <p>想插图就在 txt 里写一句 <code>[图1：放在这里]</code>，再把图按顺序发我；不标也行，我按内容找位置。</p>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="step">
+        <span class="no">STEP 3</span>
+        <h4>我排版发布</h4>
+        <p>转成文章、压好图片、排好版，1–2 分钟上线，我把链接发你，你看一眼对不对。</p>
+      </div>
+    </div>
+    <div class="txt-sample"><b>你发来的 txt 长这样就行 ↓</b>
+
+标题：南京的秋天，要慢慢走
+
+今天路过颐和路，银杏全黄了……
+[图1：银杏那张，放这里]
+
+风一吹，叶子落了一地，扫都扫不及。</div>
+  </section>
+
+  <footer>
+    <span>随记 · 笔记本 — Astro + Cloudflare Pages 方案 Demo</span>
+    <span>文章都在 Git 里存着，本身就是备份</span>
+  </footer>
+
+<script>
+  var state = { cat: '全部', query: '', tag: '' };
+  function applyFilter() {
+    var items = document.querySelectorAll('#postList .post');
+    var shown = 0;
+    items.forEach(function (el) {
+      var ok = true;
+      if (state.cat !== '全部' && el.getAttribute('data-cat') !== state.cat) ok = false;
+      if (state.tag && (el.getAttribute('data-tags') || '').split(' ').indexOf(state.tag) === -1) ok = false;
+      if (state.query && (el.getAttribute('data-search') || '').indexOf(state.query) === -1) ok = false;
+      el.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    document.getElementById('emptyState').hidden = shown > 0;
+    var label = state.tag ? '标签「' + state.tag + '」下 ' : (state.cat === '全部' ? '' : '「' + state.cat + '」分类下 ');
+    document.getElementById('countLine').textContent = label + '共 ' + shown + ' 篇';
+  }
+  function setCat(cat) {
+    state.cat = cat; state.tag = '';
+    document.querySelectorAll('#pills .pill').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-cat') === cat);
+    });
+    document.querySelectorAll('#topNav button').forEach(function (b) {
+      var n = b.getAttribute('data-nav');
+      b.classList.toggle('active', n === cat || (cat === '全部' && n === '全部'));
+    });
+    applyFilter();
+  }
+  document.querySelectorAll('#pills .pill').forEach(function (b) {
+    b.addEventListener('click', function () { setCat(b.getAttribute('data-cat')); });
+  });
+  document.querySelectorAll('#topNav button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = b.getAttribute('data-nav');
+      if (n === '关于') {
+        document.getElementById('about').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      setCat(n === '全部' ? '全部' : n);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-cat-link]').forEach(function (el) {
+    el.addEventListener('click', function () { setCat(el.getAttribute('data-cat-link')); });
+  });
+  document.querySelectorAll('[data-tag]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      state.tag = state.tag === el.getAttribute('data-tag') ? '' : el.getAttribute('data-tag');
+      applyFilter();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-archive]').forEach(function (el) {
+    el.addEventListener('click', function () { setCat('全部'); });
+  });
+  document.getElementById('searchInput').addEventListener('input', function (e) {
+    state.query = e.target.value.trim().toLowerCase();
+    applyFilter();
+  });
+  document.querySelectorAll('#postList .post').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('a')) return;
+      var link = el.querySelector('h2 a');
+      if (link) window.location.href = link.getAttribute('href');
+    });
+  });
+</script>
+</Layout>
