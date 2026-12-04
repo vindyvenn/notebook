@@ -239,10 +239,36 @@ const { title = '随记 · 笔记本', active = '全部' } = Astro.props;
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
+    #page-loader .loader-ring, #page-loader .loader-word{animation:none}
   }
+  /* Full-screen loading overlay: a blank page in the site colours with a
+     single centred indicator, nothing on top of the current page and no
+     top progress bar. It is visible in the HTML by default, so first load
+     shows it, then a small inline script fades it out once the page has
+     loaded. The same script shows it again when an internal link is
+     clicked, so the next page also starts blank with the centred loader.
+     It is display:flex by default and only hidden by the .done class, so
+     if JavaScript fails the <noscript> block below hides it instead of
+     leaving the site covered. */
+  #page-loader{
+    position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);transition:opacity .35s ease, visibility .35s ease;
+  }
+  #page-loader.done{opacity:0;visibility:hidden;pointer-events:none}
+  #page-loader .loader-inner{text-align:center}
+  #page-loader .loader-ring{
+    width:38px;height:38px;margin:0 auto 16px;border-radius:50%;
+    border:3px solid var(--line);border-top-color:var(--accent);
+    animation:loader-spin .9s linear infinite;
+  }
+  #page-loader .loader-word{font-weight:700;font-size:15px;letter-spacing:.35em;text-indent:.35em;color:var(--accent-ink);animation:loader-pulse 1.6s ease-in-out infinite}
+  @keyframes loader-spin{to{transform:rotate(360deg)}}
+  @keyframes loader-pulse{0%,100%{opacity:.55}50%{opacity:1}}
 </style>
 </head>
 <body>
+<div id="page-loader" aria-hidden="true"><div class="loader-inner"><div class="loader-ring"></div><div class="loader-word">随记</div></div></div>
+<noscript><style>#page-loader{display:none}</style></noscript>
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="/">随记<span> · </span>笔记本</a>
@@ -258,5 +284,48 @@ const { title = '随记 · 笔记本', active = '全部' } = Astro.props;
 <div class="wrap">
   <slot />
 </div>
+<script is:inline>
+  (function () {
+    var loader = document.getElementById('page-loader');
+    if (!loader) return;
+    function hide() { loader.classList.add('done'); }
+    function show() { loader.classList.remove('done'); }
+    // First load: fade out once the page has loaded, with a safety
+    // timeout in case the load event is slow or already fired.
+    if (document.readyState === 'complete') {
+      setTimeout(hide, 250);
+    } else {
+      window.addEventListener('load', function () { setTimeout(hide, 150); });
+      setTimeout(hide, 2500);
+    }
+    // Back / forward from the bfcache: the new page must not stay covered.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) hide(); });
+    // Internal link clicks: show the blank centred loader before the
+    // browser leaves this page, so the next page starts blank too.
+    // Skip anything the homepage script already handled in place
+    // (category nav filtering: those clicks are preventDefaulted, and
+    // same-pathname links such as /?cat=... never leave the page), and
+    // skip new-tab, download, anchor, mail and external links. Post
+    // cards navigate via window.location.href on a card click, so those
+    // clicks are covered by the .post check below.
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      var card = e.target && e.target.closest ? e.target.closest('.post') : null;
+      if (!a && !card) return;
+      if (a) {
+        if (a.target === '_blank' || a.hasAttribute('download')) return;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) return;
+        try {
+          var url = new URL(href, window.location.href);
+          if (url.origin !== window.location.origin) return;
+          if (url.pathname === window.location.pathname) return;
+        } catch (err) { return; }
+      }
+      show();
+    });
+  })();
+</script>
 </body>
 </html>
