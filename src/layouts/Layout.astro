@@ -82,7 +82,7 @@ const { title = '随记 · 笔记本' } = Astro.props;
   .intro .meta-line{color:var(--muted);font-size:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
   .demo-tag{display:inline-block;font-size:12.5px;color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;padding:1px 10px;line-height:1.6}
   .intro figure{margin:0}
-  .intro figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .intro figure img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow)}
   .intro figcaption{color:var(--muted);font-size:13px;margin-top:8px;text-align:right}
   .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:28px 0 6px}
   .pills{display:flex;gap:8px;flex-wrap:wrap}
@@ -147,7 +147,7 @@ const { title = '随记 · 笔记本' } = Astro.props;
   article.full .a-meta{color:var(--muted);font-size:14px;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
   article.full .a-meta .post-cat{font-size:14px}
   article.full figure{margin:0 0 26px}
-  article.full figure img{width:100%;border-radius:var(--radius)}
+  article.full figure img{width:100%;height:auto;border-radius:var(--radius)}
   article.full figure figcaption{color:var(--muted);font-size:13px;margin-top:8px;text-align:center}
   .a-body p{font-size:17px;line-height:2;color:var(--ink);margin:0 0 20px}
   .a-body blockquote{
