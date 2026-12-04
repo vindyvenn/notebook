@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 
 const allPosts = (await getCollection('posts')).sort((a, b) => b.data.date.localeCompare(a.data.date));
-const categories = ['全部', '随笔', '生活', '阅读', '日常'];
 const catCounts: Record<string, number> = {};
 for (const p of allPosts) catCounts[p.data.category] = (catCounts[p.data.category] || 0) + 1;
 const tagSet: string[] = [];
@@ -15,6 +14,7 @@ for (const p of allPosts) {
 }
 ---
 <Layout title="随记 · 笔记本">
+  <section class="hero">
   <section class="intro">
     <div>
       <h1>一个人的云端笔记本</h1>
@@ -29,13 +29,9 @@ for (const p of allPosts) {
       <figcaption>写字的地方，就这么简单</figcaption>
     </figure>
   </section>
+  </section>
 
-  <div class="controls">
-    <div class="pills" id="pills" role="group" aria-label="按分类筛选">
-      {categories.map((c) => (
-        <button class={c === '全部' ? 'pill active' : 'pill'} data-cat={c}>{c}</button>
-      ))}
-    </div>
+  <div class="search-sticky">
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.8-3.8" /></svg>
       <input type="search" id="searchInput" placeholder="搜标题或关键词…" aria-label="搜索文章" />
@@ -149,18 +145,12 @@ for (const p of allPosts) {
   }
   function setCat(cat) {
     state.cat = cat; state.tag = '';
-    document.querySelectorAll('#pills .pill').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-cat') === cat);
-    });
     document.querySelectorAll('#topNav button').forEach(function (b) {
       var n = b.getAttribute('data-nav');
       b.classList.toggle('active', n === cat || (cat === '全部' && n === '全部'));
     });
     applyFilter();
   }
-  document.querySelectorAll('#pills .pill').forEach(function (b) {
-    b.addEventListener('click', function () { setCat(b.getAttribute('data-cat')); });
-  });
   document.querySelectorAll('#topNav button').forEach(function (b) {
     b.addEventListener('click', function () {
       var n = b.getAttribute('data-nav');
