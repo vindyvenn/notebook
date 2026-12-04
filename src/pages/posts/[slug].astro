@@ -1,0 +1,53 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, prev: posts[i - 1] || null, next: posts[i + 1] || null },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+---
+<Layout title={post.data.title + ' — 随记 · 笔记本'}>
+  <a class="back-btn" href="/">← 返回列表</a>
+  <article class="full">
+    <h1>{post.data.title}</h1>
+    <div class="a-meta">
+      <span class="post-cat">{post.data.category}</span><span>{post.data.dateLabel}</span><span>·</span><span>{post.data.read}</span>
+    </div>
+    {post.data.cover && (
+      <figure>
+        <img src={post.data.cover} alt={post.data.coverAlt} />
+        <figcaption>{post.data.caption}</figcaption>
+      </figure>
+    )}
+    <div class="a-body">
+      <Content />
+    </div>
+    <div class="a-tags">
+      {post.data.tags.map((t) => <span class="tag">{t}</span>)}
+    </div>
+    <div class="prev-next">
+      {prev ? (
+        <a href={`/posts/${prev.slug}/`}><span class="dir">← 上一篇</span><span class="t">{prev.data.title}</span></a>
+      ) : (
+        <a class="disabled" href="#"><span class="dir">← 上一篇</span><span class="t">没有了</span></a>
+      )}
+      {next ? (
+        <a class="next" href={`/posts/${next.slug}/`}><span class="dir">下一篇 →</span><span class="t">{next.data.title}</span></a>
+      ) : (
+        <a class="next disabled" href="#"><span class="dir">下一篇 →</span><span class="t">没有了</span></a>
+      )}
+    </div>
+  </article>
+  <script>
+    document.querySelectorAll('#topNav button').forEach(function (b) {
+      b.addEventListener('click', function () { window.location.href = '/'; });
+    });
+  </script>
+</Layout>
