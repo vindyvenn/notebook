@@ -14,7 +14,7 @@ const { title = '随记 · 笔记本' } = Astro.props;
 <meta name="theme-color" content="#121322" media="(prefers-color-scheme: dark)" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="随记" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -73,6 +73,15 @@ const { title = '随记 · 笔记本' } = Astro.props;
     position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line);
+    /* iPhone standalone (Add to Home Screen): with viewport-fit=cover the
+       page extends under the status bar / Dynamic Island, so the sticky
+       header sat at y=0 and the time, signal, Wi-Fi and battery icons
+       overlapped the brand and nav. Reserve the iOS safe area at the top
+       of the header so the title and nav sit below the status bar. In
+       normal Safari / desktop env(safe-area-inset-top) is 0, so the layout
+       there is unchanged. */
+    padding-top:constant(safe-area-inset-top);
+    padding-top:env(safe-area-inset-top, 0px);
   }
   .topbar-in{max-width:1060px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:20px}
   .brand{font-weight:700;font-size:19px;letter-spacing:.04em;white-space:nowrap;text-decoration:none}
@@ -121,7 +130,7 @@ const { title = '随记 · 笔记本' } = Astro.props;
   .post-thumb img{width:168px;height:126px;object-fit:cover;border-radius:10px}
   .post.no-thumb{grid-template-columns:minmax(0,1fr)}
   .empty{padding:44px 0;text-align:center;color:var(--muted)}
-  aside{display:flex;flex-direction:column;gap:30px;position:sticky;top:82px}
+  aside{display:flex;flex-direction:column;gap:30px;position:sticky;top:calc(82px + env(safe-area-inset-top, 0px))}
   .side-block h3{font-size:16px;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
   .side-block p{color:var(--ink-2);font-size:14.5px;margin:0;line-height:1.8}
   .side-list{list-style:none;margin:0;padding:0}
