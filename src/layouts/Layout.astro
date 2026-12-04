@@ -41,6 +41,7 @@ const { title = '随记 · 笔记本' } = Astro.props;
     --chip:#e6e8f8;
     --shadow:0 1px 2px rgba(48,42,130,.06), 0 8px 28px rgba(48,42,130,.08);
     --radius:14px;
+    --topbar-h:calc(59px + env(safe-area-inset-top, 0px));
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -93,6 +94,12 @@ const { title = '随记 · 笔记本' } = Astro.props;
   }
   nav.main button:hover{color:var(--ink);background:var(--chip)}
   nav.main button.active{color:var(--accent-ink);background:var(--chip);font-weight:700}
+  .hero{
+    min-height:calc(100svh - var(--topbar-h) - 68px - env(safe-area-inset-bottom, 0px));
+    min-height:calc(100dvh - var(--topbar-h) - 68px - env(safe-area-inset-bottom, 0px));
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .hero .intro{width:100%}
   .intro{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;padding:40px 0 8px}
   .intro h1{font-size:30px;line-height:1.35;margin:0 0 12px;font-weight:700;letter-spacing:.01em}
   .intro p{color:var(--ink-2);margin:0 0 14px;font-size:16px;max-width:34em}
@@ -101,11 +108,19 @@ const { title = '随记 · 笔记本' } = Astro.props;
   .intro figure{margin:0}
   .intro figure img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow)}
   .intro figcaption{color:var(--muted);font-size:13px;margin-top:8px;text-align:right}
-  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:28px 0 6px}
-  .pills{display:flex;gap:8px;flex-wrap:wrap}
-  .pill{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 16px;font-size:14.5px;min-height:40px}
-  .pill:hover{border-color:var(--muted)}
-  .pill.active{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+  /* Search bar: on load it sits at the bottom of the first screen, like a
+     Safari address bar. It scrolls up with the page, then sticks just under
+     the top bar (top is the full topbar height, safe area included) while
+     the article list keeps scrolling underneath it. Its parent is .wrap,
+     which spans the whole page, so the sticky range is the whole page,
+     not just the hero. The bottom padding keeps it clear of the iPhone
+     home indicator. */
+  .search-sticky{
+    position:sticky;top:var(--topbar-h);z-index:15;background:var(--bg);
+    display:flex;justify-content:flex-end;
+    padding:10px 0 12px;padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+    margin:0 0 6px;
+  }
   .search{margin-left:auto;position:relative}
   .search input{
     width:220px;max-width:62vw;border:1px solid var(--line);background:var(--surface);color:var(--ink);
@@ -130,7 +145,7 @@ const { title = '随记 · 笔记本' } = Astro.props;
   .post-thumb img{width:168px;height:126px;object-fit:cover;border-radius:10px}
   .post.no-thumb{grid-template-columns:minmax(0,1fr)}
   .empty{padding:44px 0;text-align:center;color:var(--muted)}
-  aside{display:flex;flex-direction:column;gap:30px;position:sticky;top:calc(82px + env(safe-area-inset-top, 0px))}
+  aside{display:flex;flex-direction:column;gap:30px;position:sticky;top:calc(var(--topbar-h) + 24px)}
   .side-block h3{font-size:16px;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
   .side-block p{color:var(--ink-2);font-size:14.5px;margin:0;line-height:1.8}
   .side-list{list-style:none;margin:0;padding:0}
@@ -187,6 +202,7 @@ const { title = '随记 · 笔记本' } = Astro.props;
     .intro figure img{aspect-ratio:16/9}
     .layout{grid-template-columns:1fr;gap:8px}
     aside{position:static;margin-top:26px}
+    .search-sticky{justify-content:stretch}
     .search{margin-left:0;width:100%}
     .search input{width:100%;max-width:none}
     .steps{grid-template-columns:1fr}
