@@ -25,7 +25,7 @@ for (const p of allPosts) {
       </div>
     </div>
     <figure>
-      <img src="/assets/cover-desk.webp" alt="窗边书桌上摊开的笔记本、一杯热茶和一支钢笔的插画" />
+      <img src="/assets/cover-desk.webp" width="1920" height="1280" alt="窗边书桌上摊开的笔记本、一杯热茶和一支钢笔的插画" />
       <figcaption>写字的地方，就这么简单</figcaption>
     </figure>
   </section>
@@ -55,7 +55,7 @@ for (const p of allPosts) {
               <div class="post-tags">{p.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
             </div>
             {p.data.cover && (
-              <div class="post-thumb"><a href={`/posts/${p.slug}/`}><img src={p.data.cover} alt={p.data.coverAlt} loading="lazy" /></a></div>
+              <div class="post-thumb"><a href={`/posts/${p.slug}/`}><img src={p.data.cover} width="1920" height="1280" alt={p.data.coverAlt} loading="lazy" /></a></div>
             )}
           </article>
         ))}
