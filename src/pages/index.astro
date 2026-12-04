@@ -145,23 +145,27 @@ for (const p of allPosts) {
   }
   function setCat(cat) {
     state.cat = cat; state.tag = '';
-    document.querySelectorAll('#topNav button').forEach(function (b) {
+    document.querySelectorAll('#topNav a').forEach(function (b) {
       var n = b.getAttribute('data-nav');
       b.classList.toggle('active', n === cat || (cat === '全部' && n === '全部'));
     });
     applyFilter();
   }
-  document.querySelectorAll('#topNav button').forEach(function (b) {
-    b.addEventListener('click', function () {
+  document.querySelectorAll('#topNav a').forEach(function (b) {
+    b.addEventListener('click', function (e) {
       var n = b.getAttribute('data-nav');
-      if (n === '关于') {
-        document.getElementById('about').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
+      if (n === '关于') return;
+      e.preventDefault();
       setCat(n === '全部' ? '全部' : n);
+      var url = n === '全部' ? '/' : '/?cat=' + encodeURIComponent(n);
+      history.pushState(null, '', url);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
+  (function () {
+    var cat = new URLSearchParams(window.location.search).get('cat');
+    if (cat === '随笔' || cat === '生活' || cat === '阅读') setCat(cat);
+  })();
   document.querySelectorAll('[data-cat-link]').forEach(function (el) {
     el.addEventListener('click', function () { setCat(el.getAttribute('data-cat-link')); });
   });
