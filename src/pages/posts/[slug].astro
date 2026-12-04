@@ -22,7 +22,7 @@ const { Content } = await render(post);
     </div>
     {post.data.cover && (
       <figure>
-        <img src={post.data.cover} alt={post.data.coverAlt} />
+        <img src={post.data.cover} width="1920" height="1280" alt={post.data.coverAlt} />
         <figcaption>{post.data.caption}</figcaption>
       </figure>
     )}
