@@ -118,8 +118,17 @@ const { title = '随记 · 笔记本' } = Astro.props;
   .search-sticky{
     position:sticky;top:var(--topbar-h);z-index:15;background:var(--bg);
     display:flex;justify-content:flex-end;
-    padding:10px 0 12px;padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px));
-    margin:0 0 6px;
+    /* Small gap only: the bottom padding used to be
+       calc(12px + env(safe-area-inset-bottom)), which left a large empty
+       band below the search box once it stuck under the top bar, because
+       the safe area (about 34px on iPhone) is only needed while the search
+       sits at the bottom of the first screen. That clearance is already
+       provided by .hero, whose min-height subtracts
+       env(safe-area-inset-bottom), so the sticky bar needs no safe-area
+       padding of its own. Total gap to the count line is now
+       8px padding + 8px .layout margin = about 16px. */
+    padding:10px 0 8px;
+    margin:0;
   }
   .search{margin-left:auto;position:relative}
   .search input{
@@ -128,8 +137,8 @@ const { title = '随记 · 笔记本' } = Astro.props;
   }
   .search input:focus{border-color:var(--accent)}
   .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:2;pointer-events:none}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:44px;margin-top:18px;align-items:start}
-  .count-line{color:var(--muted);font-size:13.5px;margin:6px 0 4px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:44px;margin-top:8px;align-items:start}
+  .count-line{color:var(--muted);font-size:13.5px;margin:0 0 4px}
   .post{
     display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:22px;
     padding:24px 0;border-bottom:1px solid var(--line);cursor:pointer;
